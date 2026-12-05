@@ -21,17 +21,19 @@ function Login() {
     });
   }
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
 
     setError("");
     setLoading(true);
 
     try {
-      await apiRequest("/login", {
+      const data = await apiRequest("/login", {
         method: "POST",
         body: JSON.stringify(formData),
       });
+
+      localStorage.setItem("token", data.token);
 
       navigate("/doctors");
     } catch (err) {
