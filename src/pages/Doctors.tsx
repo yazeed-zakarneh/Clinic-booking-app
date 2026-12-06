@@ -13,6 +13,8 @@ function Doctors() {
   const [specialty, setSpecialty] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [selectedDoctorId, setSelectedDoctorId] = useState<number | null>(null);
+  const [date, setDate] = useState("");
 
   useEffect(() => {
     async function fetchDoctors() {
@@ -70,9 +72,23 @@ function Doctors() {
             <h2>{doctor.name}</h2>
             <p>Specialty: {doctor.specialty}</p>
 
-            <button onClick={() => console.log(doctor.id)}>
+            <button onClick={() => {
+                setSelectedDoctorId(doctor.id);
+                setDate("");
+            }}>
               View Available Slots
             </button>
+
+            {selectedDoctorId === doctor.id && (
+                <div>
+                    <label htmlFor={`date-${doctor.id}`}>Select a date:</label>
+                    <input
+                    id={`date-${doctor.id}`} 
+                    type="date" 
+                    value={date} 
+                    onChange={(e) => setDate(e.target.value)}/>
+                </div>
+            )}
           </div>
         ))
       )}
