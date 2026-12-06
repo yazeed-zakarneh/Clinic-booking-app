@@ -3,6 +3,7 @@ import Register from "./pages/Register";
 import Login from "./pages/Login";
 import PublicRoute from "./components/PublicRoute";
 import ProtectedRoute from "./components/ProtectedRoute";
+import Doctors from "./pages/Doctors";
 
 function App() {
   return (
@@ -13,7 +14,7 @@ function App() {
           <Route path="/register" element={<Register />} />
         </Route>
         <Route element={<ProtectedRoute />}>
-          <Route path="/doctors" element={<h1>Doctors</h1>} />
+          <Route path="/doctors" element={<Doctors/>} />
           <Route path="/appointments" element={<h1>Appointments</h1>} />
           <Route path="/profile" element={<h1>Profile</h1>} />
         </Route>
