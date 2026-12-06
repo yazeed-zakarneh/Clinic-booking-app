@@ -6,21 +6,25 @@ type Appointment = {
   id: number;
   startTime: string;
   status: "BOOKED" | "CANCELLED";
-  patient: {
-    name: string;
-    email: string;
-  };
+  patientId: number;
+  doctorId: number;
 };
 
 function DoctorAppointments() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [date, setDate] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     async function fetchAppointments() {
       try {
-        const data = await apiRequest("/appointments/doctor");
+        setLoading(true);
+        setError("");
+
+        const query = date ? `?date=${date}` : "";
+        const data = await apiRequest(`/appointments/doctor${query}`);
+
         setAppointments(data);
       } catch (err) {
         setError(
@@ -34,41 +38,48 @@ function DoctorAppointments() {
     }
 
     fetchAppointments();
-  }, []);
-
-  if (loading) return <p>Loading appointments...</p>;
-  if (error) return <p>{error}</p>;
+  }, [date]);
 
   return (
     <div>
-      <h1>My Patients' Appointments</h1>
+      <h1>My Appointments</h1>
 
-      {appointments.length === 0 ? (
-        <p>You have no appointments.</p>
-      ) : (
-        appointments.map((appointment) => (
-          <div key={appointment.id}>
-            <h2>{appointment.patient.name}</h2>
+      <label htmlFor="date">Select date:</label>
 
-            <p>Email: {appointment.patient.email}</p>
+      <input
+        id="date"
+        type="date"
+        value={date}
+        onChange={(e) => setDate(e.target.value)}
+      />
 
-            <p>
-              Date:{" "}
-              {new Date(appointment.startTime).toLocaleDateString()}
-            </p>
+      {loading && <p>Loading appointments...</p>}
 
-            <p>
-              Time:{" "}
-              {new Date(appointment.startTime).toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit",
-                timeZone: "UTC",
-              })}
-            </p>
+      {error && <p>{error}</p>}
 
-            <p>Status: {appointment.status}</p>
-          </div>
-        ))
+      {!loading && !error && (
+        appointments.length === 0 ? (
+          <p>No appointments found for this date.</p>
+        ) : (
+          appointments.map((appointment) => (
+            <div key={appointment.id}>
+              <h2>Appointment #{appointment.id}</h2>
+
+              <p>Patient ID: {appointment.patientId}</p>
+
+              <p>
+                Time:{" "}
+                {new Date(appointment.startTime).toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  timeZone: "UTC",
+                })}
+              </p>
+
+              <p>Status: {appointment.status}</p>
+            </div>
+          ))
+        )
       )}
     </div>
   );
