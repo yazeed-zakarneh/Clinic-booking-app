@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { apiRequest } from "../services/api";
 
@@ -9,6 +10,7 @@ type Doctor = {
 
 function Doctors() {
   const [doctors, setDoctors] = useState<Doctor[]>([]);
+  const [specialty, setSpecialty] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -29,6 +31,14 @@ function Doctors() {
     fetchDoctors();
   }, []);
 
+  const specialties = [
+    ...new Set(doctors.map((doctor) => doctor.specialty)),
+  ];
+
+  const filteredDoctors = specialty
+    ? doctors.filter((doctor) => doctor.specialty === specialty)
+    : doctors;
+
   if (loading) return <p>Loading doctors...</p>;
   if (error) return <p>{error}</p>;
 
@@ -36,10 +46,26 @@ function Doctors() {
     <div>
       <h1>Doctors</h1>
 
-      {doctors.length === 0 ? (
+      <label htmlFor="specialty">Filter by specialty:</label>
+
+      <select
+        id="specialty"
+        value={specialty}
+        onChange={(e) => setSpecialty(e.target.value)}
+      >
+        <option value="">All specialties</option>
+
+        {specialties.map((item) => (
+          <option key={item} value={item}>
+            {item}
+          </option>
+        ))}
+      </select>
+
+      {filteredDoctors.length === 0 ? (
         <p>No doctors found.</p>
       ) : (
-        doctors.map((doctor) => (
+        filteredDoctors.map((doctor) => (
           <div key={doctor.id}>
             <h2>{doctor.name}</h2>
             <p>Specialty: {doctor.specialty}</p>
