@@ -1,16 +1,25 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import Register from "./pages/Register";
+import Login from "./pages/Login";
+import PublicRoute from "./components/PublicRoute";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route element={<PublicRoute />}>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+        </Route>
+        <Route element={<ProtectedRoute />}>
+          <Route path="/doctors" element={<h1>Doctors</h1>} />
+          <Route path="/appointments" element={<h1>Appointments</h1>} />
+          <Route path="/profile" element={<h1>Profile</h1>} />
+        </Route>
 
-        <Route path="/login" element={<h1>Login</h1>} />
-        <Route path="/register" element={<h1>Register</h1>} />
-        <Route path="/doctors" element={<h1>Doctors</h1>} />
-        <Route path="/appointments" element={<h1>Appointments</h1>} />
-        <Route path="/profile" element={<h1>Profile</h1>} />
+        <Route path="/" element={<Navigate to="/doctors" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );
