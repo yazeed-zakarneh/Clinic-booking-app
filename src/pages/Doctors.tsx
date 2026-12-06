@@ -11,11 +11,18 @@ type Doctor = {
 function Doctors() {
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [specialty, setSpecialty] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+
   const [selectedDoctorId, setSelectedDoctorId] = useState<number | null>(null);
   const [date, setDate] = useState("");
 
+  const [slots, setSlots] = useState<string[]>([]);
+  const [slotsLoading, setSlotsLoading] = useState(false);
+  const [slotsError, setSlotsError] = useState("");
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Fetch doctors
   useEffect(() => {
     async function fetchDoctors() {
       try {
@@ -33,10 +40,44 @@ function Doctors() {
     fetchDoctors();
   }, []);
 
+  // Fetch available slots
+  useEffect(() => {
+    if (!selectedDoctorId || !date) {
+      setSlots([]);
+      return;
+    }
+
+    async function fetchSlots() {
+      try {
+        setSlotsLoading(true);
+        setSlotsError("");
+        setSlots([]);
+
+        const data = await apiRequest(
+          `/doctors/${selectedDoctorId}/free-slots?date=${date}`
+        );
+
+        setSlots(data);
+      } catch (err) {
+        setSlotsError(
+          err instanceof Error
+            ? err.message
+            : "Failed to fetch available slots"
+        );
+      } finally {
+        setSlotsLoading(false);
+      }
+    }
+
+    fetchSlots();
+  }, [selectedDoctorId, date]);
+
+  // Get unique specialties
   const specialties = [
     ...new Set(doctors.map((doctor) => doctor.specialty)),
   ];
 
+  // Filter doctors
   const filteredDoctors = specialty
     ? doctors.filter((doctor) => doctor.specialty === specialty)
     : doctors;
@@ -72,22 +113,53 @@ function Doctors() {
             <h2>{doctor.name}</h2>
             <p>Specialty: {doctor.specialty}</p>
 
-            <button onClick={() => {
+            <button
+              onClick={() => {
                 setSelectedDoctorId(doctor.id);
                 setDate("");
-            }}>
+                setSlots([]);
+                setSlotsError("");
+              }}
+            >
               View Available Slots
             </button>
 
             {selectedDoctorId === doctor.id && (
-                <div>
-                    <label htmlFor={`date-${doctor.id}`}>Select a date:</label>
-                    <input
-                    id={`date-${doctor.id}`} 
-                    type="date" 
-                    value={date} 
-                    onChange={(e) => setDate(e.target.value)}/>
-                </div>
+              <div>
+                <label htmlFor={`date-${doctor.id}`}>
+                  Select a date:
+                </label>
+
+                <input
+                  id={`date-${doctor.id}`}
+                  type="date"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                />
+
+                {slotsLoading && <p>Loading available slots...</p>}
+
+                {slotsError && <p>{slotsError}</p>}
+
+                {!slotsLoading && !slotsError && date && (
+                  slots.length > 0 ? (
+                    <div>
+                      <h3>Available Slots</h3>
+
+                      {slots.map((slot) => (
+                        <button key={slot}>
+                          {new Date(slot).toLocaleTimeString([], {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <p>No available slots for this date.</p>
+                  )
+                )}
+              </div>
             )}
           </div>
         ))
