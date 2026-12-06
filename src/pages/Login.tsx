@@ -2,9 +2,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiRequest } from "../services/api";
+import { useAuth } from "../context/AuthContext";
 
 function Login() {
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const [formData, setFormData] = useState({
     email: "",
@@ -33,7 +35,7 @@ function Login() {
         body: JSON.stringify(formData),
       });
 
-      localStorage.setItem("token", data.token);
+      login(data.token);
 
       navigate("/doctors");
     } catch (err) {
