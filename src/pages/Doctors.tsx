@@ -19,6 +19,10 @@ function Doctors() {
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [slotsError, setSlotsError] = useState("");
 
+  const [booking, setBooking] = useState(false);
+  const [bookingError, setBookingError] = useState("");
+  const [bookingSuccess, setBookingSuccess] = useState("");
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -72,6 +76,40 @@ function Doctors() {
     fetchSlots();
   }, [selectedDoctorId, date]);
 
+  // Book appointment
+  async function handleBookAppointment(
+    doctorId: number,
+    slot: string
+  ) {
+    try {
+      setBooking(true);
+      setBookingError("");
+      setBookingSuccess("");
+
+      await apiRequest("/appointments", {
+        method: "POST",
+        body: JSON.stringify({
+          doctorId,
+          startTime: slot,
+        }),
+      });
+
+      setBookingSuccess("Appointment booked successfully!");
+
+      const data = await apiRequest(
+        `/doctors/${doctorId}/free-slots?date=${date}`
+      );
+
+      setSlots(data);
+    } catch (err) {
+      setBookingError(
+        err instanceof Error ? err.message : "Failed to book appointment"
+      );
+    } finally {
+      setBooking(false);
+    }
+  }
+
   // Get unique specialties
   const specialties = [
     ...new Set(doctors.map((doctor) => doctor.specialty)),
@@ -119,6 +157,8 @@ function Doctors() {
                 setDate("");
                 setSlots([]);
                 setSlotsError("");
+                setBookingError("");
+                setBookingSuccess("");
               }}
             >
               View Available Slots
@@ -134,7 +174,11 @@ function Doctors() {
                   id={`date-${doctor.id}`}
                   type="date"
                   value={date}
-                  onChange={(e) => setDate(e.target.value)}
+                  onChange={(e) => {
+                    setDate(e.target.value);
+                    setBookingError("");
+                    setBookingSuccess("");
+                  }}
                 />
 
                 {slotsLoading && <p>Loading available slots...</p>}
@@ -147,10 +191,17 @@ function Doctors() {
                       <h3>Available Slots</h3>
 
                       {slots.map((slot) => (
-                        <button key={slot}>
+                        <button
+                          key={slot}
+                          disabled={booking}
+                          onClick={() =>
+                            handleBookAppointment(doctor.id, slot)
+                          }
+                        >
                           {new Date(slot).toLocaleTimeString([], {
                             hour: "2-digit",
                             minute: "2-digit",
+                            timeZone: "UTC",
                           })}
                         </button>
                       ))}
@@ -159,6 +210,12 @@ function Doctors() {
                     <p>No available slots for this date.</p>
                   )
                 )}
+
+                {booking && <p>Booking appointment...</p>}
+
+                {bookingError && <p>{bookingError}</p>}
+
+                {bookingSuccess && <p>{bookingSuccess}</p>}
               </div>
             )}
           </div>
