@@ -1,11 +1,29 @@
 
 import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import type { UserRole } from "../context/AuthContext";
 
-function ProtectedRoute() {
-  const { isAuthenticated } = useAuth();
+type ProtectedRouteProps = {
+  allowedRoles?: UserRole[];
+};
 
-  return isAuthenticated ? <Outlet /> : <Navigate to="/login" replace />;
+function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
+  const { isAuthenticated, role } = useAuth();
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (allowedRoles && (!role || !allowedRoles.includes(role))) {
+    return (
+      <Navigate
+        to={role === "DOCTOR" ? "/doctor/appointments" : "/doctors"}
+        replace
+      />
+    );
+  }
+
+  return <Outlet />;
 }
 
 export default ProtectedRoute;
