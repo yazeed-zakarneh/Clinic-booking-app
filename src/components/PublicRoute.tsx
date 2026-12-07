@@ -3,9 +3,18 @@ import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 function PublicRoute() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, role } = useAuth();
 
-  return isAuthenticated ? <Navigate to="/doctors" replace /> : <Outlet />;
+  if (isAuthenticated) {
+    return (
+      <Navigate
+        to={role === "DOCTOR" ? "/doctor/appointments" : "/doctors"}
+        replace
+      />
+    );
+  }
+
+  return <Outlet />;
 }
 
 export default PublicRoute;

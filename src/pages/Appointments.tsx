@@ -4,12 +4,10 @@ import { apiRequest } from "../services/api";
 
 type Appointment = {
   id: number;
+  doctorId: number;
+  patientId: number;
   startTime: string;
   status: "BOOKED" | "CANCELLED";
-  doctor: {
-    name: string;
-    specialty: string;
-  };
 };
 
 function Appointments() {
@@ -20,7 +18,6 @@ function Appointments() {
   const [cancellingId, setCancellingId] = useState<number | null>(null);
   const [cancelError, setCancelError] = useState("");
 
-  // Fetch patient appointments
   useEffect(() => {
     async function fetchAppointments() {
       try {
@@ -40,7 +37,6 @@ function Appointments() {
     fetchAppointments();
   }, []);
 
-  // Cancel appointment
   async function handleCancelAppointment(appointmentId: number) {
     try {
       setCancellingId(appointmentId);
@@ -82,9 +78,9 @@ function Appointments() {
       ) : (
         appointments.map((appointment) => (
           <div key={appointment.id}>
-            <h2>{appointment.doctor.name}</h2>
+            <h2>Appointment #{appointment.id}</h2>
 
-            <p>Specialty: {appointment.doctor.specialty}</p>
+            <p>Doctor ID: {appointment.doctorId}</p>
 
             <p>
               Date:{" "}
